@@ -29,6 +29,33 @@ python -m xnode_sllm.train --data data/intents_synthetic.json --epochs 0 --eval_
 
 Artifacts (tokenizer + model weights + config) are saved under `artifacts/`.
 
+### Inference API (Python)
+
+Start the FastAPI service (after training):
+```bash
+uvicorn xnode_sllm.infer_service:app --host 0.0.0.0 --port 8000
+```
+
+POST `/infer` with body `{"text": "where is my order"}` returns intent + generated response.
+
+### Node.js Router
+
+From `server/`:
+```bash
+npm install
+npm run start
+```
+The router hits the Python service (`PY_INFER_URL`) and returns routing decisions from `/route` and metrics via `/metrics`.
+
+### Dashboard (Dash)
+
+From `dashboard/`:
+```bash
+pip install dash requests
+python app.py
+```
+Enter text, press Send; metrics auto-refresh.
+
 ### Project Structure
 
 ```

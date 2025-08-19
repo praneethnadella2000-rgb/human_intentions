@@ -67,12 +67,14 @@ def evaluate(model: IntentLM, data_loader: DataLoader, device: torch.device) -> 
     return {"intent_acc": float(acc)}
 
 
-def save_artifacts(save_dir: str, tok: SimpleWhitespaceTokenizer, model: IntentLM, mcfg: ModelConfig, tcfg: TrainConfig):
+def save_artifacts(save_dir: str, tok: SimpleWhitespaceTokenizer, model: IntentLM, mcfg: ModelConfig, tcfg: TrainConfig, label_to_id: Dict[str, int]):
     os.makedirs(save_dir, exist_ok=True)
     tok.save(os.path.join(save_dir, "tokenizer.json"))
     torch.save(model.state_dict(), os.path.join(save_dir, "model.pt"))
     save_config(mcfg, os.path.join(save_dir, "model_config.json"))
     save_config(tcfg, os.path.join(save_dir, "train_config.json"))
+    with open(os.path.join(save_dir, "label_map.json"), "w", encoding="utf-8") as f:
+        json.dump({"label_to_id": label_to_id, "id_to_label": {str(v): k for k, v in label_to_id.items()}}, f, indent=2)
 
 
 def train(args):
@@ -174,12 +176,12 @@ def train(args):
                 if metrics["intent_acc"] > best_acc:
                     best_acc = metrics["intent_acc"]
                     save_dir = os.path.join(args.save_dir, "best")
-                    save_artifacts(save_dir, tokenizer, model, mcfg, tcfg)
+                    save_artifacts(save_dir, tokenizer, model, mcfg, tcfg, label_to_id)
 
         # end epoch
     # final save
     latest_dir = os.path.join(args.save_dir, "latest")
-    save_artifacts(latest_dir, tokenizer, model, mcfg, tcfg)
+    save_artifacts(latest_dir, tokenizer, model, mcfg, tcfg, label_to_id)
     print({"best_val_intent_acc": best_acc})
 
 
